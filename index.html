@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CYBER SCANNER: LANGUAGE PROTOCOL</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      background: #000;
+      color: #0f0;
+      font-family: 'Courier New', monospace;
+      cursor: crosshair;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+       body::-webkit-scrollbar {
+    width: 0;      /* 横スクロールバーの幅を0に */
+    height: 0;     /* 縦スクロールバーも0にしたい場合 */
+}
+
+    .scanline {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(transparent 0%, rgba(0, 255, 0, 0.05) 50%, transparent 100%);
+      background-size: 100% 4px;
+      animation: scan 8s linear infinite;
+      pointer-events: none;
+      z-index: 1000;
+    }
+
+    @keyframes scan {
+      0% { background-position: 0 0; }
+      100% { background-position: 0 100%; }
+    }
+
+    @keyframes flicker {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.8; }
+      75% { opacity: 0.9; }
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    @keyframes glitch {
+      0% { transform: translate(0); }
+      20% { transform: translate(-2px, 2px); }
+      40% { transform: translate(2px, -2px); }
+      60% { transform: translate(-2px, -2px); }
+      80% { transform: translate(2px, 2px); }
+      100% { transform: translate(0); }
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 40px 20px;
+      position: relative;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 40px;
+      animation: flicker 3s infinite;
+    }
+
+    .ascii-art {
+      font-size: 3px;
+      line-height: 3px;
+      letter-spacing: 0;
+      white-space: pre;
+      color: #0a0;
+      text-shadow: 0 0 5px #0f0;
+      margin: 20px 0;
+       overflow-x: hidden;
+      overflow-y: hidden;
+    }
+
+    .title {
+      font-size: 28px;
+      letter-spacing: 8px;
+      margin: 20px 0;
+      text-shadow: 0 0 10px #0f0;
+      animation: glitch 5s infinite;
+    }
+
+    .subtitle {
+      font-size: 12px;
+      letter-spacing: 4px;
+      opacity: 0.7;
+    }
+
+    .system-status {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      font-size: 11px;
+      color: #0a0;
+      z-index: 100;
+      text-align: right;
+      text-shadow: 0 0 5px #0f0;
+    }
+
+    .pulse-text {
+      animation: pulse 2s infinite;
+    }
+
+    .control-panel {
+      border: 2px solid #0f0;
+      padding: 30px;
+      margin: 30px 0;
+      background: rgba(0, 255, 0, 0.05);
+      box-shadow: 0 0 20px rgba(0, 255, 0, 0.3);
+    }
+
+    .section-header {
+      font-size: 14px;
+      letter-spacing: 2px;
+      margin-bottom: 20px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #0a0;
+    }
+
+    .lang-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 15px;
+      margin-bottom: 25px;
+    }
+
+    .lang-btn {
+      padding: 15px;
+      background: rgba(0, 255, 0, 0.1);
+      border: 2px solid #0a0;
+      color: #0f0;
+      font-family: 'Courier New', monospace;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.3s;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .lang-btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 255, 0, 0.2);
+      transition: left 0.3s;
+    }
+
+    .lang-btn:hover::before {
+      left: 0;
+    }
+
+    .lang-btn:hover {
+      border-color: #0f0;
+      box-shadow: 0 0 15px rgba(0, 255, 0, 0.5);
+      transform: translateY(-2px);
+    }
+
+    .lang-btn.active {
+      background: rgba(0, 255, 0, 0.3);
+      border-color: #0f0;
+      box-shadow: 0 0 20px rgba(0, 255, 0, 0.6);
+    }
+
+    .lang-btn.active::after {
+      content: ' [ACTIVE]';
+      font-size: 9px;
+      position: absolute;
+      bottom: 3px;
+      right: 5px;
+    }
+
+    .execute-btn {
+      width: 100%;
+      padding: 20px;
+      background: transparent;
+      border: 3px solid #0f0;
+      color: #0f0;
+      font-family: 'Courier New', monospace;
+      font-size: 16px;
+      letter-spacing: 4px;
+      cursor: pointer;
+      transition: all 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .execute-btn::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      background: #0f0;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      transition: width 0.3s, height 0.3s;
+    }
+
+    .execute-btn:hover::before {
+      width: 500px;
+      height: 500px;
+    }
+
+    .execute-btn:hover {
+      color: #000;
+      box-shadow: 0 0 30px #0f0;
+    }
+
+    .execute-btn span {
+      position: relative;
+      z-index: 1;
+    }
+
+    .execute-btn:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+
+    .spinner {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      border: 2px solid rgba(0, 255, 0, 0.3);
+      border-top-color: #0f0;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin-right: 10px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .result-terminal {
+      border: 2px solid #0f0;
+      padding: 25px;
+      margin: 30px 0;
+      background: rgba(0, 255, 0, 0.05);
+      box-shadow: 0 0 20px rgba(0, 255, 0, 0.3);
+    }
+
+    .result-url {
+      display: block;
+      padding: 15px;
+      background: rgba(0, 255, 0, 0.1);
+      border: 1px solid #0f0;
+      color: #0f0;
+      text-decoration: none;
+      font-size: 14px;
+      word-break: break-all;
+      margin-top: 15px;
+      transition: all 0.3s;
+    }
+
+    .result-url:hover {
+      background: rgba(0, 255, 0, 0.2);
+      box-shadow: 0 0 15px rgba(0, 255, 0, 0.4);
+      transform: translateX(5px);
+    }
+
+    .log-terminal {
+      background: #000;
+      border: 2px solid #0f0;
+      padding: 20px;
+      margin: 30px 0;
+      max-height: 450px;
+      overflow-y: auto;
+      box-shadow: inset 0 0 20px rgba(0, 255, 0, 0.1);
+    }
+
+    .log-terminal::-webkit-scrollbar {
+      width: 10px;
+    }
+
+    .log-terminal::-webkit-scrollbar-track {
+      background: #000;
+    }
+
+    .log-terminal::-webkit-scrollbar-thumb {
+      background: #0f0;
+      box-shadow: 0 0 5px #0f0;
+    }
+
+    .log-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #0a0;
+    }
+
+    .clear-btn {
+      padding: 5px 15px;
+      background: transparent;
+      border: 1px solid #0a0;
+      color: #0a0;
+      font-family: 'Courier New', monospace;
+      font-size: 10px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .clear-btn:hover {
+      border-color: #0f0;
+      color: #0f0;
+      box-shadow: 0 0 10px rgba(0, 255, 0, 0.3);
+    }
+
+    .log-entry {
+      padding: 8px 0;
+      border-bottom: 1px dotted rgba(0, 255, 0, 0.2);
+      font-size: 12px;
+      animation: fadeIn 0.3s;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateX(-10px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    .log-time {
+      color: #0a0;
+      font-size: 10px;
+      margin-right: 10px;
+    }
+
+    .log-success { color: #0f0; }
+    .log-error { color: #f00; text-shadow: 0 0 5px #f00; }
+    .log-info { color: #0a0; }
+    .log-checking { color: #0ff; }
+
+    .log-empty {
+      text-align: center;
+      padding: 40px;
+      color: #0a0;
+      opacity: 0.5;
+    }
+
+    .matrix-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.1;
+    }
+
+    .glitch-box {
+      position: relative;
+    }
+
+    .glitch-box::before,
+    .glitch-box::after {
+      content: attr(data-text);
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0.8;
+    }
+
+    .glitch-box::before {
+      animation: glitchTop 3s infinite;
+      clip-path: polygon(0 0, 100% 0, 100% 33%, 0 33%);
+      transform: translate(-2px, -2px);
+    }
+
+    .glitch-box::after {
+      animation: glitchBottom 2.5s infinite;
+      clip-path: polygon(0 67%, 100% 67%, 100% 100%, 0 100%);
+      transform: translate(2px, 2px);
+    }
+
+    @keyframes glitchTop {
+      0%, 100% { transform: translate(0); }
+      20% { transform: translate(-2px, 2px); }
+    }
+
+    @keyframes glitchBottom {
+      0%, 100% { transform: translate(0); }
+      20% { transform: translate(2px, -2px); }
+    }
+  </style>
+</head>
+<body>
+  <canvas class="matrix-bg" id="matrixCanvas"></canvas>
+  <div class="scanline"></div>
+  
+  <div class="system-status">
+    <div class="pulse-text">◬ SYSTEM ONLINE ◬</div>
+    <div id="timestamp" style="margin-top: 5px;">--:--:--</div>
+    <div style="margin-top: 10px; font-size: 10px;">
+      PROTOCOL: <span id="langStatus">STANDBY</span>
+    </div>
+    <div style="margin-top: 5px; font-size: 10px;">
+      SCANNED: <span id="scanCount">0</span>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="header">
+      <div class="ascii-art">            <div class="ascii-art">........................................................................................................................
+........................................................................................................................
+........................................................................................................................
+..........,?SS###@@@#?,.........................................................................:%#####S%S#SSS,.........
+........S###%?*+;:;+%#####@%:.............................................................:?#S#####%*;++*?S@@@#%;.......
+.......##@#*:::::,,::;;;*?%S##@@+.....................................................,#S@#S%????*****+++**%#@@##.......
+.......;SS#?+++;;;;;;;;;;+**?%SSS@@%...............................................+####S%%???***+++++++++*%###%?.......
+........S##%;:::::::::;;++****???%%%%S*.........................................:%*%S%????%??**++;;;;;;+++*?S@@#........
+.........%S#%+;;;;+****++;;;+++*?%??%#@@%.....................................S@@@SSS%??**+******+++++;++**?%S#S...........
+...........;#S?+;:;;;;;;;:;+++*%?**?%%%%SS##%.............................S####SSS%?***?**++*******??*+;+?#?............
+.............?S%**+;:::::::;;;?+;;++*?%%%SS##S;.....................;#@##SS%%%?***??%%*****+++++++**%%#?..............
+.............?#?+;:::::::::;;;+%?***++*?%%%SS##S;.....................;#@##SS%%%?***??%%*****+++++++**%%#?..............
+.............*%;;::::::::::;;;+;+%??%*?*?%%%SSS##%...................##@##S%%%????%?S%??***?*?****+;;;+*%;..............
+..............+*+;;+;::;+;:,,,:;;+?%????%??%%%SS###,...............;#@###SS%??%?%%SS??**+;++++*???*??;+%:...............
+..............;++?++++;;;;;;;;;++++*S???%%%%%%%S##@#*.............%@@##SSS%%?S%%%S%%%%????*****??%%%S%??,...............
+..............##?**++::;,::,:::;;;++++?S%?%?S%SSS####?...........S@@@#SSSS#SSS#S???***++++++*******%%%S#?...............
+.............,#*++;;;::::,,,,,::::;:;++**%SSSSSSSSS###?........,#@@##SSSSS###%?*?***++++++;+++***?******S...............
+..............:%+++++;::::::::;;;++++**???%%S#%SSSSS##@S......:@@@####S#S#SSS%%?%??????*******++*???%?%S................
+..............+%?*++;+;;:;+++;;;;;;;;:;;++*+*??%###S###@#:%S@*@@@@##@@#%???????********?*+++*?*?*??%SSS@................
+..............*SS*++++;;;::;;;;;;;+;;;;+++++**???%%#@@@@@@@@@@@@@@@#S%?????%????**************???%?%%%S#................
+...............,%%*+*?*+;;:::::::::;++++++++**??%%S###@@@@@@@@@@#@@##SSS%%%????******+********???%??*%%.................
+................,%%??*++;;:::::,,,:::::::;;++*??%%SSS#@@@@@@@@@@@@#SS%%%%??********++++++++*???%%%S##:..................
+..................,::;;;;;++;;;++*****++;;::::;;;+*++S###@@%@@@#@S??%??**+++***?%%?*?????++++;:,,.......................
+....................,,,,,::+*+;++**;::::;::;;;;**++++*?S@@@@@@@S%?????%??*?***++*++*???**+*??,..........................
+......................,:+;;+**+::::::::::,:;:::::::::*?#@@@@@@@#S?*+*+++++++;;;;+;;;;+;;+??**+**,.......................
+.....................;:+%%+:::,,:::,,,::;*::,,,,:,,+*?+S#@@@@@##%****:+++;;;;+;+;;::;;;;;;;;+*%?+*;.....................
+...................;+%+;:::::::::::;::::;:,,,:,,,:+;??%%@@@@@@%SS*;**++;:++;::;:;;;;;:::;++;;;;;+???:...................
+..................S*:::,::;:::::;:::::::,,::,,,;++:*?%%%#%@@@#??%S+;+*;+;:::++::::::;;;;:;;+*+;;;;;;?*..................
+.................#;:,,::;:::;::,,,,,:,,:;:,,:+::;:+?%%?%S####%?%?%S;:;*::;+::::*+::::::::;;;;++**;;::S%.................
+................@+::;;;:::,,,,,,,,,,:+:::;;;:::;:;?%%????+;;*????%%?:::;:::;:;;::+*;:;::;;;;;;;;;+*;;?@.................
+................:S%+;:::,,,:::,:::++::+:::;::;+;;??%%%??+,,:,*?%%%%S?::;;::::;:::;;:?*::::;;;;;;:;+*%#..................
+.................:%:,:::,,::::::*;:;:;;:;;;;;;;;+%%%%??+....,,+?%%%%%?:::;::::;:::::::;?*::::**;:::?S..................
+.................?*:::::::::::*+++;;;;;;;;;;;+++%%S%%*:......,,;?%%%%%*:::;::::;:::::::;?*::::**;:::?S..................
+.................:@%+;::::::+**+++;;;++;+;;;+;;?%S%%+..........,,*%%%SS+:::;::::::::;::::*?*::;*?;+%%,..................
+..................,+?;::::++**++++;+++;+;;;+;;?%S%?,............,,;%%%SS+::;::::::::;;;:::+?*+:;*??*....................
+...................,?;;:*??**++++;++++++;;+;+%SSS%...............,,:%%SSS*:::::::::::;;+:::;??%+;%@.....................
+...................,+#%;+%***+++;++*++++++++%#SS%..................,,%%SSS%:::::::::;:;++::;;*?*?SS.....................
+....................,;:%?+***++;+*++++++**+%@#S%......................?%S##+;:;::::::::+*+;;:;+?+.......................
+....................,,,?*++?*;;+**+++++*?+*##@S,.......................?##@%:::;::::::;;*?++;;+S........................
+......................,*@???*;;++++*+++*+*S@@*..........................*#@@%;:;;;:::::;;?++**#*........................
+........................,,,%?+++**+::;++#@@%...............................;@#%;;;;;;:::;?**:...........................
+..........................,,?@S?+;?%+*#@#....................................,#@#**?++++?S@,............................
+................................,,.,+:..........................................,;?+,...................................
+........................................................................................................................
+........................................................................................................................</div>
+      <div class="title glitch-box" data-text="CYBER SCANNER">CYBER SCANNER</div>
+      <div class="subtitle">◬ LANGUAGE PROTOCOL ◬</div>
+    </div>
+
+    <div class="control-panel">
+      <div class="section-header">► SELECT TARGET LANGUAGE ZONE</div>
+      <div class="lang-grid" id="langGrid"></div>
+      <button class="execute-btn" id="executeBtn" onclick="initiateScan()">
+        <span>► EXECUTE SCAN PROTOCOL</span>
+      </button>
+    </div>
+
+    <div id="resultPanel" class="result-terminal" style="display: none;">
+      <div class="section-header">► TARGET ACQUIRED</div>
+      <div style="font-size: 12px; margin-top: 10px; color: #0a0;">
+        LOCATION: <span id="resultLang">--</span>
+      </div>
+      <a id="resultLink" href="#" target="_blank" rel="noopener noreferrer" class="result-url">
+        <span style="color: #0a0; margin-right: 5px;">►</span>
+        <span id="resultUrl">--</span>
+      </a>
+    </div>
+
+    <div class="control-panel">
+      <div class="log-header">
+        <div class="section-header" style="margin: 0; padding: 0; border: none;">► SCAN LOG</div>
+        <button class="clear-btn" onclick="clearLog()">[ CLEAR ]</button>
+      </div>
+      <div class="log-terminal" id="logTerminal">
+        <div class="log-empty">AWAITING SCAN INITIATION...</div>
+      </div>
+    </div>
+
+    <div class="control-panel" style="text-align: center; font-size: 11px; opacity: 0.6;">
+      <p class="pulse-text">"IN THE DIGITAL VOID, WE SEEK TRUTH"</p>
+      <p style="margin-top: 10px;">"THE BUTTERFLY EFFECT SPANS ALL NETWORKS"</p>
+    </div>
+  </div>
+
+  <script>
+    // Matrix rain effect
+    const canvas = document.getElementById('matrixCanvas');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    const chars = '01アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン';
+    const fontSize = 14;
+    const columns = canvas.width / fontSize;
+    const drops = Array(Math.floor(columns)).fill(1);
+
+    function drawMatrix() {
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#0f0';
+      ctx.font = fontSize + 'px monospace';
+
+      for (let i = 0; i < drops.length; i++) {
+        const text = chars[Math.floor(Math.random() * chars.length)];
+        ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+        if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+          drops[i] = 0;
+        }
+        drops[i]++;
+      }
+    }
+
+    setInterval(drawMatrix, 50);
+
+    // Language database
+    const languageDB = {
+      japanese: {
+        name: '日本語',
+        code: 'JPN',
+        tlds: ['.jp', '.co.jp', '.ne.jp'],
+        sites: [
+          'https://yahoo.co.jp',
+          'https://rakuten.co.jp',
+          'https://amazon.co.jp',
+          'https://nikkei.com',
+          'https://asahi.com',
+          'https://cookpad.com',
+          'https://kakaku.com'
+        ],
+        words: ['news', 'blog', 'shop', 'info']
+      },
+      english: {
+        name: 'ENGLISH',
+        code: 'ENG',
+        tlds: ['.com', '.net', '.org'],
+        sites: [
+          'https://wikipedia.org',
+          'https://github.com',
+          'https://reddit.com',
+          'https://medium.com',
+          'https://bbc.com'
+        ],
+        words: ['news', 'tech', 'blog', 'code']
+      },
+      spanish: {
+        name: 'ESPAÑOL',
+        code: 'ESP',
+        tlds: ['.es', '.mx', '.ar'],
+        sites: [
+          'https://elpais.com',
+          'https://elmundo.es',
+          'https://clarin.com'
+        ],
+        words: ['noticias', 'blog', 'info']
+      },
+      chinese: {
+        name: '中文',
+        code: 'CHN',
+        tlds: ['.cn', '.com.cn'],
+        sites: [
+          'https://baidu.com',
+          'https://sina.com.cn',
+          'https://qq.com'
+        ],
+        words: ['news', 'blog']
+      },
+      korean: {
+        name: '한국어',
+        code: 'KOR',
+        tlds: ['.kr', '.co.kr'],
+        sites: [
+          'https://naver.com',
+          'https://daum.net'
+        ],
+        words: ['news', 'blog']
+      }
+    };
+
+    let selectedLang = 'japanese';
+    let isScanning = false;
+    let scanCounter = 0;
+
+    // Initialize
+    function init() {
+      const grid = document.getElementById('langGrid');
+      Object.keys(languageDB).forEach(key => {
+        const data = languageDB[key];
+        const btn = document.createElement('button');
+        btn.className = 'lang-btn';
+        btn.innerHTML = `<div style="font-size: 16px; margin-bottom: 5px;">${data.name}</div><div style="font-size: 10px; opacity: 0.6;">[${data.code}]</div>`;
+        btn.onclick = () => selectLang(key);
+        if (key === selectedLang) btn.classList.add('active');
+        grid.appendChild(btn);
+      });
+      updateTimestamp();
+      setInterval(updateTimestamp, 1000);
+    }
+
+    function updateTimestamp() {
+      const now = new Date();
+      const time = now.toTimeString().split(' ')[0];
+      document.getElementById('timestamp').textContent = time;
+    }
+
+    function selectLang(lang) {
+      selectedLang = lang;
+      document.querySelectorAll('.lang-btn').forEach((btn, idx) => {
+        btn.classList.toggle('active', Object.keys(languageDB)[idx] === lang);
+      });
+      document.getElementById('langStatus').textContent = languageDB[lang].code;
+      addLog(`TARGET ZONE SET: ${languageDB[lang].name}`, 'info');
+    }
+
+    function addLog(msg, type = 'info') {
+      const terminal = document.getElementById('logTerminal');
+      const empty = terminal.querySelector('.log-empty');
+      if (empty) empty.remove();
+
+      const entry = document.createElement('div');
+      entry.className = 'log-entry';
+      const time = new Date().toTimeString().split(' ')[0];
+      entry.innerHTML = `<span class="log-time">[${time}]</span><span class="log-${type}">${msg}</span>`;
+      terminal.appendChild(entry);
+      terminal.scrollTop = terminal.scrollHeight;
+    }
+
+    function clearLog() {
+      document.getElementById('logTerminal').innerHTML = '<div class="log-empty">LOG CLEARED</div>';
+    }
+
+    function generateURL(lang) {
+      const data = languageDB[lang];
+      const rand = Math.random();
+      if (rand < 0.7) {
+        return data.sites[Math.floor(Math.random() * data.sites.length)];
+      }
+      const word = data.words[Math.floor(Math.random() * data.words.length)];
+      const tld = data.tlds[Math.floor(Math.random() * data.tlds.length)];
+      return `https://${word}${tld}`;
+    }
+
+    async function checkSite(url) {
+      try {
+        const controller = new AbortController();
+        setTimeout(() => controller.abort(), 5000);
+        await fetch(url, { method: 'HEAD', signal: controller.signal, mode: 'no-cors' });
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
+    async function initiateScan() {
+      if (isScanning) return;
+      
+      isScanning = true;
+      const btn = document.getElementById('executeBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span><span>SCANNING...</span>';
+      
+      document.getElementById('resultPanel').style.display = 'none';
+      
+      const langData = languageDB[selectedLang];
+      addLog(`════════════════════════════════`, 'info');
+      addLog(`INITIATING SCAN: ${langData.name} ZONE`, 'info');
+      addLog(`════════════════════════════════`, 'info');
+
+      const maxAttempts = 12;
+      const checked = new Set();
+
+      for (let i = 0; i < maxAttempts; i++) {
+        const url = generateURL(selectedLang);
+        if (checked.has(url)) continue;
+        checked.add(url);
+
+        addLog(`[${i + 1}/${maxAttempts}] PROBING: ${url}`, 'checking');
+        scanCounter++;
+        document.getElementById('scanCount').textContent = scanCounter;
+
+        const valid = await checkSite(url);
+        
+        if (valid) {
+          addLog(`► TARGET LOCK: ${url}`, 'success');
+          addLog(`════════════════════════════════`, 'success');
+          showResult(url);
+          isScanning = false;
+          btn.disabled = false;
+          btn.innerHTML = '<span>► EXECUTE SCAN PROTOCOL</span>';
+          return;
+        } else {
+          addLog(`✖ FAILED: ${url}`, 'error');
+        }
+
+        await new Promise(r => setTimeout(r, 300));
+      }
+
+      const fallback = langData.sites[0];
+      addLog(`► FALLBACK PROTOCOL: ${fallback}`, 'success');
+      showResult(fallback);
+      
+      isScanning = false;
+      btn.disabled = false;
+      btn.innerHTML = '<span>► EXECUTE SCAN PROTOCOL</span>';
+    }
+
+    function showResult(url) {
+      document.getElementById('resultPanel').style.display = 'block';
+      document.getElementById('resultLang').textContent = languageDB[selectedLang].name;
+      document.getElementById('resultUrl').textContent = url;
+      document.getElementById('resultLink').href = url;
+      document.getElementById('resultPanel').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    init();
+  </script>
+</body>
+</html>
